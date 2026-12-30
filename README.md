@@ -1,36 +1,66 @@
 <div align="center">
 
-# Videofiley
+# 🎬 Videofiley
 
-**A free, simple desktop video editor written in [RPP](https://rowrain.com/rpp).**
+### A free, clean and fast-to-learn video editor for Windows
 
 **English** · [Türkçe](README.tr.md)
 
-![Videofiley](docs/screenshot.png)
+<a href="https://rowrain.com/rpp"><img src="docs/rpp-logo.png" alt="RPP - Rain Plus Plus" width="150"></a>
+
+**Built with [RPP (Rain Plus Plus)](https://rowrain.com/rpp)**
+
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-7c4dbd)
+![License](https://img.shields.io/badge/license-MIT-7c4dbd)
+![Price](https://img.shields.io/badge/price-free-7c4dbd)
+
+<img src="docs/screenshot.png" alt="Videofiley editor window">
 
 </div>
 
-## Features
+Videofiley is a desktop video editor with a dark, simple interface. It has no account, no watermark and no subscription. Your files stay on your computer.
 
-- **Timeline** – video, overlay, text and sound lines; lock, mute and hide per line; magnet toggle; box selection, grouping, multi-move
-- **Editing** – split, trim, speed, rotate, mirror, freeze frame, reverse, fade handles on video and sound
-- **Text** – 30+ fonts (or add your own), 32 in/out animations, 9 looping effects, gradients, 3D, curve, outline, neon; SRT subtitles
-- **Chroma key** – green or blue screen removal with auto-detect and eyedropper
-- **Transitions** – 21 transitions with easing
-- **Color** – curves, color wheel, presets
-- **Sound** – volume envelope, fades, bass/treble, panning, voice recording, detach audio, video to audio
-- **Notes** – attach private notes to clips and to the project
-- **Export** – MP4, MP3, GIF, up to 4K
+> **Note:** the app's interface is currently in Turkish.
 
-The interface is currently **in Turkish**.
+## ✨ Features
 
-## Requirements
+**Timeline**
+- Separate lines for video, overlays, text and sound, each with lock, mute and hide
+- Magnet toggle, drag-to-select box, grouping and moving many clips together
 
-- Windows 10 or 11 (with WebView2)
-- [FFmpeg](https://ffmpeg.org/) — `ffmpeg` and `ffprobe` on your `PATH` (`winget install Gyan.FFmpeg`)
-- [RPP](https://rowrain.com/rpp)
+**Editing**
+- Split, trim, change speed, rotate, mirror, freeze a frame, reverse
+- Drag the small triangles to fade video or sound in and out
 
-## Build and run
+**Text**
+- More than 30 fonts, or add your own
+- 32 in/out animations and 9 looping effects
+- Gradients, 3D depth, curved text, outlines, neon glow, SRT subtitles
+
+**Picture**
+- Green and blue screen removal with auto-detect and eyedropper
+- 21 transitions with easing
+- Color curves, color wheel and ready-made looks
+
+**Sound**
+- Volume envelope, fades, bass and treble, left/right balance
+- Voice recording, detach audio from video, turn a video into audio
+
+**Everything else**
+- Private notes on clips and on the whole project
+- Export to MP4, MP3 or GIF, up to 4K
+
+## 🚀 Getting started
+
+You need:
+
+| Requirement | How to get it |
+| --- | --- |
+| Windows 10 or 11 | WebView2 is required (included with up-to-date Windows) |
+| [FFmpeg](https://ffmpeg.org/) | `winget install Gyan.FFmpeg` |
+| [RPP](https://rowrain.com/rpp) | Follow the setup guide on the website |
+
+Then build and run:
 
 ```sh
 git clone https://github.com/RowRainDev/Videofiley.git
@@ -39,15 +69,17 @@ rpp build main.rpp
 ./main.exe
 ```
 
-## Project layout
+## 🧩 How it works
 
-| Path | Purpose |
+The window and file handling are written in RPP. The interface runs inside that window as a web page, and FFmpeg renders the final video.
+
+| File | What it does |
 | --- | --- |
 | `main.rpp` | Desktop window, file access, FFmpeg jobs |
 | `web/app.js` | Interface and timeline |
-| `web/oynatici.js` | Live preview renderer |
-| `web/cekirdek.js` | Project model and FFmpeg export plan |
+| `web/oynatici.js` | Live preview |
+| `web/cekirdek.js` | Project model and export plan |
 
-## License
+## 📄 License
 
-Code: [MIT](LICENSE). Fonts: SIL Open Font License, see [`web/fontlar/LISANS.txt`](web/fontlar/LISANS.txt) and [`web/Urbanist-OFL.txt`](web/Urbanist-OFL.txt).
+The code is released under the [MIT License](LICENSE). The bundled fonts use the SIL Open Font License: see [`web/fontlar/LISANS.txt`](web/fontlar/LISANS.txt) and [`web/Urbanist-OFL.txt`](web/Urbanist-OFL.txt).

@@ -1,34 +1,64 @@
 <div align="center">
 
-# Videofiley
+# 🎬 Videofiley
 
-**[RPP](https://rowrain.com/rpp) ile yazılmış, ücretsiz ve sade bir masaüstü video düzenleyici.**
+### Windows için ücretsiz, sade ve kolay öğrenilen video düzenleyici
 
 [English](README.md) · **Türkçe**
 
-![Videofiley](docs/screenshot.png)
+<a href="https://rowrain.com/rpp"><img src="docs/rpp-logo.png" alt="RPP - Rain Plus Plus" width="150"></a>
+
+**[RPP (Rain Plus Plus)](https://rowrain.com/rpp) ile yapıldı**
+
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-7c4dbd)
+![Lisans](https://img.shields.io/badge/lisans-MIT-7c4dbd)
+![Fiyat](https://img.shields.io/badge/fiyat-%C3%BCcretsiz-7c4dbd)
+
+<img src="docs/screenshot.tr.png" alt="Videofiley düzenleyici penceresi">
 
 </div>
 
-## Özellikler
+Videofiley, koyu ve sade arayüzlü bir masaüstü video düzenleyicisidir. Hesap, filigran ve abonelik yoktur. Dosyaların bilgisayarında kalır.
 
-- **Çizelge** – video, katman, yazı ve ses satırları; satır başına kilit, ses ve gizleme; mıknatıs; kutuyla seçme, gruplama, toplu taşıma
-- **Kurgu** – bölme, kırpma, hız, döndürme, aynalama, kare dondurma, ters çevirme, video ve seste solma tutamaçları
-- **Yazı** – 30'dan fazla yazı tipi (kendininkini de ekleyebilirsin), 32 giriş/çıkış animasyonu, 9 döngü efekti, renk geçişi, 3B, kavis, kontur, neon; SRT altyazı
-- **Anahtar** – yeşil ya da mavi perde silme, otomatik renk bulma ve damlalık
-- **Geçişler** – hız eğrili 21 geçiş
-- **Renk** – eğri, renk tekeri, hazır ayarlar
-- **Ses** – ses çizgisi, solmalar, bas/tiz, sol/sağ, ses kaydı, sesi ayırma, videoyu sese dönüştürme
-- **Notlar** – parçalara ve projeye özel not
-- **Dışa aktarma** – MP4, MP3, GIF, 4K'ya kadar
+## ✨ Özellikler
 
-## Gerekenler
+**Çizelge**
+- Video, katman, yazı ve ses için ayrı satırlar; her satırda kilit, ses ve gizleme
+- Mıknatıs, sürükleyerek kutuyla seçme, gruplama ve toplu taşıma
 
-- Windows 10 ya da 11 (WebView2 ile)
-- [FFmpeg](https://ffmpeg.org/) — `ffmpeg` ve `ffprobe` `PATH` üzerinde olmalı (`winget install Gyan.FFmpeg`)
-- [RPP](https://rowrain.com/rpp)
+**Kurgu**
+- Bölme, kırpma, hız, döndürme, aynalama, kare dondurma, ters çevirme
+- Küçük üçgenleri sürükleyerek videoyu ya da sesi yavaşça açma ve kapatma
 
-## Derleme ve çalıştırma
+**Yazı**
+- 30'dan fazla yazı tipi; kendininkini de ekleyebilirsin
+- 32 giriş/çıkış animasyonu ve 9 döngü efekti
+- Renk geçişi, 3B derinlik, kavisli yazı, kontur, neon ışık, SRT altyazı
+
+**Görüntü**
+- Otomatik renk bulma ve damlalıkla yeşil/mavi perde silme
+- Hız eğrili 21 geçiş
+- Renk eğrisi, renk tekeri ve hazır görünümler
+
+**Ses**
+- Ses çizgisi, solmalar, bas ve tiz, sol/sağ dengesi
+- Ses kaydı, videodan sesi ayırma, videoyu sese dönüştürme
+
+**Diğer**
+- Parçalara ve projeye özel notlar
+- MP4, MP3 ya da GIF olarak, 4K'ya kadar dışa aktarma
+
+## 🚀 Başlarken
+
+Gerekenler:
+
+| Gereksinim | Nasıl edinilir |
+| --- | --- |
+| Windows 10 ya da 11 | WebView2 gerekir (güncel Windows'ta hazır gelir) |
+| [FFmpeg](https://ffmpeg.org/) | `winget install Gyan.FFmpeg` |
+| [RPP](https://rowrain.com/rpp) | Sitedeki kurulum adımlarını izle |
+
+Sonra derleyip çalıştır:
 
 ```sh
 git clone https://github.com/RowRainDev/Videofiley.git
@@ -37,15 +67,17 @@ rpp build main.rpp
 ./main.exe
 ```
 
-## Dosya yapısı
+## 🧩 Nasıl çalışır
 
-| Yol | Görevi |
+Pencere ve dosya işleri RPP ile yazıldı. Arayüz bu pencerenin içinde bir web sayfası olarak çalışır, videoyu FFmpeg üretir.
+
+| Dosya | Görevi |
 | --- | --- |
 | `main.rpp` | Masaüstü penceresi, dosya erişimi, FFmpeg işleri |
 | `web/app.js` | Arayüz ve çizelge |
 | `web/oynatici.js` | Canlı önizleme |
-| `web/cekirdek.js` | Proje modeli ve FFmpeg dışa aktarma planı |
+| `web/cekirdek.js` | Proje modeli ve dışa aktarma planı |
 
-## Lisans
+## 📄 Lisans
 
-Kod: [MIT](LICENSE). Yazı tipleri: SIL Open Font License, bkz. [`web/fontlar/LISANS.txt`](web/fontlar/LISANS.txt) ve [`web/Urbanist-OFL.txt`](web/Urbanist-OFL.txt).
+Kod [MIT Lisansı](LICENSE) ile yayınlanır. Birlikte gelen yazı tipleri SIL Open Font License kullanır: [`web/fontlar/LISANS.txt`](web/fontlar/LISANS.txt) ve [`web/Urbanist-OFL.txt`](web/Urbanist-OFL.txt).
