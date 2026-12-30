@@ -902,9 +902,9 @@ function yakinlasAdim() {
 const sigdir = () => { pps = sinirla(($('cizelge').clientWidth - 40) / Math.max(uzunluk(), 5), 2, 400); ciz(); $('cizelge').scrollLeft = 0; };
 $('cizelge').addEventListener('wheel', e => {
   const c = $('cizelge');
-  if (e.altKey) return;   // Alt + tekerlek: izleri kaydır
+  // düz tekerlek satırları, Shift ile yana kaydırır (tarayıcının kendisi); yalnız Ctrl büyütür
+  if (!e.ctrlKey) return;
   e.preventDefault();
-  if (e.shiftKey) { c.scrollLeft += e.deltaY || e.deltaX; return; }
   yakinlas((zumHedef?.pps ?? pps) * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - c.getBoundingClientRect().left);
 }, { passive: false });
 // sol sütunda tekerlek satırları kaydırır
