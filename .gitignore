@@ -1,0 +1,11 @@
+# build output
+*.exe
+# user data and temp files
+medya/
+onbellek/
+# local backups and scratch media
+v[0-9]*/
+*.mov
+*.mp4
+*.rkurgu
+.vscode/

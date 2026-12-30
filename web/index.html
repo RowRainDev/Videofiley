@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Videofiley</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="suzgecler"></defs></svg>
+
+<div id="govdeAlan">
+  <div id="solAlan">
+    <div id="orta">
+      <div id="solSutun">
+  <div class="grup ustGrup kutu">
+    <button id="geriDon"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><span>Menü</span></button>
+    <button id="geri" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="ileri" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <span hidden><button id="yeniP"></button><button id="acP"></button><button id="kaydetP"></button></span>
+  </div>
+      <section id="medyaPanel" class="kutu">
+  <div id="araclar">
+    <button id="sec" title="Düzenleme araçları"><svg viewBox="0 0 24 24"><path d="m5 3 14 8-6 2-2 6z"/></svg></button>
+    <div id="sekmeler">
+      <button data-s="yazi" title="Yazı"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+      <button data-s="sticker" title="Sticker"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="12" height="12" rx="3"/><path d="M9 6a6 6 0 1 1 9 8"/></svg></button>
+      <button data-s="medya" title="Medya"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg></button>
+      <button data-s="gecis" title="Geçişler"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+          <button data-s="not" title="Notlar"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h5"/></svg></button>
+    </div>
+  </div>
+        <div class="solBas"><h4 id="solBaslik"></h4><button id="medyaEkle" title="Dosya ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="govde" id="s-medya">
+          <div class="aramaS"><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ara" type="search" placeholder="Ara" autocomplete="off"></label><button id="suzgec" title="Tür süzgeci"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></button></div>
+          <div id="ogeler"></div>
+          <p id="bosMedya">Dosyayı buraya bırak<br>ya da + ile ekle</p>
+        </div>
+        <div class="govde kartlar" id="s-yazi" hidden></div>
+        <div class="govde stickerlar" id="s-sticker" hidden></div>
+        <div class="govde kartlar" id="s-gecis" hidden></div>
+        <div class="govde" id="s-not" hidden></div>
+      </section>
+      </div>
+      <main id="sahne">
+        <div id="ekran"><canvas id="tuval"></canvas></div>
+        <div id="tasima" class="kutu">
+          <div class="cam">
+            <button id="oynat" title="Oynat (Boşluk)"><span class="o"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg></span><span class="d"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span></button>
+            <span class="zaman"><b id="simdi">00:00</b>/<span id="toplam">00:00</span></span>
+            <button id="sustur" title="Önizleme sesi"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M4 4l16 16"/></svg></button>
+          </div>
+          <div class="cam ek">
+            <button id="tekrar" title="Sürekli oynat"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+            <button id="geri5" title="5 sn geri"><svg viewBox="0 0 24 24"><path d="m11 6-8 6 8 6zM21 6l-8 6 8 6z"/></svg></button>
+            <button id="ileri5" title="5 sn ileri"><svg viewBox="0 0 24 24"><path d="m13 6 8 6-8 6zM3 6l8 6-8 6z"/></svg></button>
+          </div>
+          <div class="cam uzun"><input id="tara" class="bolmeli" type="range" min="0" max="1" step="0.0005"></div>
+          <div class="cam">
+            <button id="tamEkran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button id="oranBtn" title="En boy oranı"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><circle cx="7" cy="16" r="4"/><circle cx="17" cy="16" r="4"/></svg></button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="tutamac"></div>
+    <div id="alt">
+      <div id="basSutun"><div id="kose" class="kutu" title="Tümünü sığdır"><span id="kodKutu">00:00:00</span><button id="miknatis" class="secik" title="Mıknatıs (N): açıkken klipler bitişik durur, kapalıyken boşluk bırakabilirsin"><svg viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-5v8a2 2 0 0 1-4 0V4zM5 8h5M14 8h5"/></svg></button></div><div id="izKirp" class="kutu"><div id="izler"></div></div></div>
+      <section id="cizelge">
+        <div id="ic">
+          <div id="cetvel"></div>
+          <svg id="baglanti"></svg>
+          <div id="satirlar"></div>
+          <div id="cizgi"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section id="ozellik">
+  <div class="grup sag ustGrup kutu">
+    <span class="avatar" aria-hidden="true"><i>V</i><i>F</i></span>
+    <button id="izle" title="Tam ekran izle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <button id="aktar">Dışa aktar</button>
+  </div>
+    <div id="sagSekme" class="kutu"><button data-g="video">Video</button><button data-g="anim">Animasyon</button><button data-g="ses">Ses</button></div>
+    <div id="sesAlan" class="kartK">
+      <small id="sesTur">Ses</small>
+      <div class="sesBas"><h5>Ses seviyesi</h5><b id="sesYuzde">0%</b></div>
+      <input id="sesDuzey" class="bolmeli" type="range" min="0" max="2" step="0.05">
+      <div class="sesAlt"><select id="sesAd"></select><button id="sesKapat" title="Önizleme sesi"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M4 4l16 16"/></svg></button></div>
+    </div>
+    <div id="hizli" class="kartK">
+      <div class="hBas"><span class="avatar" aria-hidden="true"><i id="hIkon">V</i></span><div id="hSecili"><h5></h5><small></small></div><button id="hBuyut" title="Küçült / büyüt"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="9" height="9" rx="2"/><path d="M9 7V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1"/></svg></button></div>
+      <h3>Merhaba!<br>Ne ekleyelim?</h3>
+      <button id="hYazi"><i><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></i><span><b>Yazı ekle</b><small>Animasyonlu başlık oluştur.</small></span></button>
+      <button id="hGorsel"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m21 16-5-5L5 20"/></svg></i><span><b>Görsel ekle</b><small>Videonun üstüne katman koy.</small></span></button>
+      <button id="hSes"><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i><span><b>Müzik ekle</b><small>Videona arka plan sesi koy.</small></span></button>
+      <aside id="panel"></aside>
+    </div>
+  </section>
+</div>
+<div id="menu" class="kapali"></div>
+<button id="kayit">■ Kaydı bitir</button>
+<div id="mesaj"></div>
+
+<div id="perde" class="kapali">
+  <div id="pencere">
+    <div class="satir"><h2 id="baslik"></h2><span class="bosluk"></span><button id="kapat">Kapat</button></div>
+    <div class="satir" id="yerler"></div>
+    <div class="satir"><button id="yukari">Yukarı</button><span id="yol"></span></div>
+    <div id="liste"></div>
+    <div class="satir" id="ayarlar"></div>
+    <div class="satir"><input id="ad" maxlength="60" value="video"><span id="uzanti"></span><span class="bosluk"></span><button id="tamam" class="dolu">Ekle</button></div>
+  </div>
+</div>
+
+<div id="ilerleme" class="kapali">
+  <div id="ilKutu">
+    <p id="yuzde"></p>
+    <div class="cubuk"><div id="dolan"></div></div>
+    <button id="iptal">İptal</button>
+  </div>
+</div>
+<script src="/cekirdek.js"></script>
+<script src="/oynatici.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

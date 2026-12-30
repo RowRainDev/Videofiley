@@ -1,0 +1,275 @@
+// Videofiley: arayüz web/ klasöründe, rpp dosya ve FFmpeg işlerini yapar.
+pack app;
+pack os;
+pack json;
+pack net;
+pack crypto;
+
+app.Window pencere = null;
+String ev = "";
+String onbellek = "";   // kapanınca silinir
+String medya = "";      // ters video, donmuş kare, ses kaydı: proje bunları kullanır, silinmez
+String[] dosyalar = {};
+int sayac = 0;
+String anahtar = "";   // büyük veri kapısının parolası
+int kapiNo = 0;
+
+// FFmpeg iş durumu
+os.Program islem = null;
+bool calisiyor = false;
+bool iptalEdildi = false;
+double oran = 0;
+String hata = "";
+
+fun main() {
+    os.together();
+    ev = os.home().replace("\\", "/");
+    String kok = os.folder().replace("\\", "/");
+    onbellek = kok + "/onbellek";
+    medya = kok + "/medya";
+    if (!os.isfolder(onbellek)) os.newfolder(onbellek);
+    if (!os.isfolder(medya)) os.newfolder(medya);
+
+    // yazı kareleri ve ses kaydı ham bayt olarak buradan gelir: JSON büyük veride çok yavaş
+    anahtar = crypto.token(24);
+    var kapi = net.listen(0);
+    kapiNo = kapi.port;
+    new Thread(() -> {
+        while (true) {
+            var s = kapi.next();
+            new Thread(() -> al(s)).start();
+        }
+    }).start();
+
+    var w = app.window("Videofiley", 1400, 860);
+    pencere = w;
+    w.load("web/");
+    w.on("gez", x -> calistir("gez", x));
+    w.on("bilgi", x -> calistir("bilgi", x));
+    w.on("kapi", x -> calistir("kapi", x));
+    w.on("font", x -> calistir("font", x));
+    w.on("yaz", x -> calistir("yaz", x));
+    w.on("oku", x -> calistir("oku", x));
+    w.on("yeni", x -> calistir("yeni", x));
+    w.on("isler", x -> calistir("isler", x));
+    w.on("durum", x -> calistir("durum", x));
+    w.on("iptal", x -> calistir("iptal", x));
+    // küçük resim: /kare/<numara>_<milisaniye>
+    w.file("kare", a -> {
+        var p = a.split("_");
+        String d = kucuk(p[0].toint(), p[1].toint());
+        return fileexists(d) ? d : null;
+    });
+    // ses dalgası: /dalga/<numara>
+    w.file("dalga", a -> {
+        int id = a.toint();
+        String resim = "{onbellek}/d{id}.png";
+        if (!fileexists(resim)) {
+            String gecici = "{onbellek}/g{sirada()}.png";
+            os.run("ffmpeg", {"-v", "error", "-y", "-i", dosyalar[id], "-filter_complex",
+                "aformat=channel_layouts=mono,showwavespic=s=4000x60:colors=white:scale=sqrt", "-frames:v", "1", gecici});
+            try { os.rename(gecici, resim); } catch (Exception e) { }
+        }
+        return fileexists(resim) ? resim : null;
+    });
+    w.ondrop(yollar -> {
+        var l = json.list();
+        for (y : yollar) l.add(y.replace("\\", "/"));
+        w.send("birak", l);
+    });
+    w.run();
+
+    iptalEdildi = true;
+    if (islem != null) islem.stop();
+    while (calisiyor) sleep(50);
+    for (ad : os.list(onbellek)) {
+        try { os.remove(onbellek + "/" + ad); } catch (Exception e) { }
+    }
+}
+
+// POST /<anahtar>/<png|webm>, gövde dosyanın kendisi
+fun al(net.Socket s) {
+    try {
+        s.limit(30);
+        String ilk = s.line();
+        long boy = 0;
+        String host = "";
+        while (true) {
+            String satir = s.line();
+            if (satir == null || satir.trim() == "") break;
+            String k = satir.trim().toLower();
+            if (k.startswith("content-length:")) boy = k.substring(15).trim().tolong();
+            if (k.startswith("host:")) host = k.substring(5).trim();
+        }
+        String on = "POST /" + anahtar + "/";
+        if (ilk == null || !ilk.startswith(on) || host != "127.0.0.1:{kapiNo}" || boy <= 0 || boy > 500000000) {
+            s.send("HTTP/1.1 403 Yasak\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            s.close();
+            return;
+        }
+        String uzanti = ilk.startswith(on + "webm") ? "webm" : "png";
+        String klasor = uzanti == "webm" ? medya : onbellek;
+        String yol = "{klasor}/v{os.now("%Y%m%d%H%M%S")}_{sirada()}.{uzanti}";
+        os.writebytes(yol, s.exactly((int) boy));
+        s.send("HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+        s.send(json.object().set("yol", yol).toString());
+    } catch (Exception e) { println(e); }
+    s.close();
+}
+
+json.Json calistir(String komut, json.Json i) {
+    try { return api(komut, i); }
+    catch (Exception e) {
+        println(e);
+        return json.object().set("hata", "İşlem yapılamadı");
+    }
+}
+
+int sirada() {
+    int n = 0;
+    lock { sayac++; n = sayac; }
+    return n;
+}
+
+String kucuk(int id, int ms) {
+    String d = "{onbellek}/k{id}_{ms}.jpg";
+    if (!fileexists(d)) {
+        String gecici = "{onbellek}/g{sirada()}.jpg";
+        os.run("ffmpeg", {"-v", "error", "-y", "-ss", "{ms / 1000.0}", "-i", dosyalar[id], "-frames:v", "1",
+            "-vf", "scale=160:90:force_original_aspect_ratio=increase,crop=160:90", gecici});
+        try { os.rename(gecici, d); } catch (Exception e) { }
+    }
+    return d;
+}
+
+json.Json api(String komut, json.Json i) {
+    if (komut == "gez") return gez(i.get("yol").text(), i.get("uzanti").text());
+    if (komut == "bilgi") {
+        String yol = i.get("yol").text();
+        if (!fileexists(yol)) return json.object().set("hata", "Dosya bulunamadı: " + yol);
+        var r = os.run("ffprobe", {"-v", "error", "-of", "json", "-show_format", "-show_streams", yol});
+        if (!r.ok()) return json.object().set("hata", "Dosya açılamadı: " + yol);
+        int id = 0;
+        lock {
+            dosyalar.add(yol);
+            id = dosyalar.length - 1;
+        }
+        return json.object().set("id", id).set("url", pencere.share(yol)).set("probe", r.text);
+    }
+    if (komut == "font") {
+        String yol = i.get("yol").text();
+        String k = yol.toLower();
+        if (!k.endswith(".ttf") && !k.endswith(".otf") && !k.endswith(".woff2")) return json.object().set("hata", "Bu bir yazı tipi dosyası değil");
+        if (!fileexists(yol)) return json.object().set("hata", "Yazı tipi bulunamadı: " + yol);
+        return json.object().set("url", pencere.share(yol));
+    }
+    if (komut == "kapi") return json.object().set("adres", "http://127.0.0.1:{kapiNo}/{anahtar}/");
+    if (komut == "yaz") {
+        // yalnız proje dosyası yazılır
+        String yol = i.get("yol").text();
+        if (yol == "") yol = medya + "/otomatik.rkurgu";
+        if (!yol.endswith(".rkurgu")) return json.object().set("hata", "Geçersiz proje adı");
+        writefile(yol, i.get("metin").text());
+        return json.object().set("yol", yol);
+    }
+    if (komut == "oku") {
+        String yol = i.get("yol").text();
+        if (yol == "") yol = medya + "/otomatik.rkurgu";
+        if (!fileexists(yol)) return json.object().set("yok", true);
+        String k = yol.toLower();
+        if (!k.endswith(".rkurgu") && !k.endswith(".srt")) return json.object().set("hata", "Bu dosya okunamaz");
+        return json.object().set("metin", readfile(yol));
+    }
+    if (komut == "yeni") {
+        String uzanti = i.get("uzanti").text();
+        String klasor = i.get("gecici").istrue() ? onbellek : medya;
+        return json.object().set("yol", "{klasor}/m{os.now("%Y%m%d%H%M%S")}_{sirada()}.{uzanti}");
+    }
+    if (komut == "isler") {
+        if (calisiyor) return json.object().set("hata", "Başka bir iş sürüyor");
+        calisiyor = true;
+        iptalEdildi = false;
+        oran = 0;
+        hata = "";
+        var l = i.get("isler");
+        new Thread(() -> yurut(l)).start();
+        return json.object();
+    }
+    if (komut == "durum") return json.object().set("calisiyor", calisiyor).set("oran", oran)
+        .set("hata", hata == "" ? "" : hata).set("iptal", iptalEdildi);
+    if (komut == "iptal") {
+        iptalEdildi = true;
+        if (islem != null) islem.stop();
+        return json.object();
+    }
+    return json.object().set("hata", "Bilinmeyen komut");
+}
+
+// Her iş: {"args": [ffmpeg kelimeleri], "sure": saniye}
+fun yurut(json.Json l) {
+    try {
+        double toplam = 0;
+        int k = 0;
+        while (k < l.length()) {
+            toplam += l.get(k).get("sure").number();
+            k++;
+        }
+        double biten = 0;
+        k = 0;
+        while (k < l.length() && !iptalEdildi) {
+            var is_ = l.get(k);
+            var a = is_.get("args");
+            String[] kelime = {"-v", "error", "-nostats", "-progress", "pipe:1", "-y"};
+            int n = 0;
+            while (n < a.length()) {
+                kelime.add(a.get(n).text());
+                n++;
+            }
+            double sure = is_.get("sure").number();
+            islem = os.start("ffmpeg", kelime);
+            String son = "";
+            while (true) {
+                String satir = islem.line();
+                if (satir == null) break;
+                if (satir.startswith("out_time_us=")) {
+                    String d = satir.substring(12).trim();
+                    if (d != "N/A" && !d.startswith("-")) oran = min(1.0, (biten + min(sure, d.tolong() / 1000000.0)) / toplam);
+                } else if (!satir.contains("=")) son = satir;
+            }
+            if (islem.wait() != 0 && !iptalEdildi) {
+                hata = "FFmpeg hatası: " + son;
+                println(hata);
+                break;
+            }
+            biten += sure;
+            k++;
+        }
+    } catch (Exception e) {
+        println(e);
+        hata = "İş yapılamadı";
+    }
+    islem = null;
+    calisiyor = false;
+}
+
+json.Json gez(String yol, String uzanti) {
+    if (yol == "") yol = ev + "/Videos";
+    else if (yol.startswith("~")) yol = ev + yol.substring(1);
+    var u = uzanti.split(" ");
+    var klasorler = json.list();
+    var liste = json.list();
+    for (ad : os.list(yol)) {
+        if (ad.startswith(".") || ad.startswith("$")) cont;
+        if (os.isfolder(yol + "/" + ad)) klasorler.add(ad);
+        else {
+            String k = ad.toLower();
+            for (x : u) {
+                if (k.endswith("." + x)) {
+                    liste.add(ad);
+                    break;
+                }
+            }
+        }
+    }
+    return json.object().set("yol", yol).set("klasorler", klasorler).set("dosyalar", liste).set("medya", medya);
+}
