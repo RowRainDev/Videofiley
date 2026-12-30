@@ -47,6 +47,8 @@ Videofiley, koyu ve sade arayüzlü bir masaüstü video düzenleyicisidir. Hesa
 **Diğer**
 - Parçalara ve projeye özel notlar
 - MP4, MP3 ya da GIF olarak, 4K'ya kadar dışa aktarma
+- Kendi yazı ve video presetlerini kaydedip tek tıkla uygulama
+- Projeyi bütün medyasıyla tek `.vfiley` dosyasına kaydetme
 
 ## 🚀 Başlarken
 

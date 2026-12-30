@@ -29,6 +29,7 @@ fun main() {
     medya = kok + "/medya";
     if (!os.isfolder(onbellek)) os.newfolder(onbellek);
     if (!os.isfolder(medya)) os.newfolder(medya);
+    supur("");
 
     // yazı kareleri ve ses kaydı ham bayt olarak buradan gelir: JSON büyük veride çok yavaş
     anahtar = crypto.token(24);
@@ -47,6 +48,9 @@ fun main() {
     w.on("gez", x -> calistir("gez", x));
     w.on("bilgi", x -> calistir("bilgi", x));
     w.on("kapi", x -> calistir("kapi", x));
+    w.on("paketyeri", x -> calistir("paketyeri", x));
+    w.on("temizle", x -> calistir("temizle", x));
+    w.on("preset", x -> calistir("preset", x));
     w.on("font", x -> calistir("font", x));
     w.on("yaz", x -> calistir("yaz", x));
     w.on("oku", x -> calistir("oku", x));
@@ -82,7 +86,13 @@ fun main() {
     iptalEdildi = true;
     if (islem != null) islem.stop();
     while (calisiyor) sleep(50);
+    supur("");
+}
+
+// önbellekte adı verilen harflerden biriyle başlayanları siler; boş verilirse hepsini
+fun supur(String harfler) {
     for (ad : os.list(onbellek)) {
+        if (harfler != "" && !harfler.contains(ad.substring(0, 1))) cont;
         try { os.remove(onbellek + "/" + ad); } catch (Exception e) { }
     }
 }
@@ -113,14 +123,13 @@ fun al(net.Socket s) {
         os.writebytes(yol, s.exactly((int) boy));
         s.send("HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
         s.send(json.object().set("yol", yol).toString());
-    } catch (Exception e) { println(e); }
+    } catch (Exception e) { }
     s.close();
 }
 
 json.Json calistir(String komut, json.Json i) {
     try { return api(komut, i); }
     catch (Exception e) {
-        println(e);
         return json.object().set("hata", "İşlem yapılamadı");
     }
 }
@@ -140,6 +149,56 @@ String kucuk(int id, int ms) {
         try { os.rename(gecici, d); } catch (Exception e) { }
     }
     return d;
+}
+
+// Tek dosyalik proje paketi: sikistirmasiz zip, Windows'un .NET kutuphanesiyle
+String paketBetigi() {
+    String[] s = {
+        "param($liste)",
+        "$ErrorActionPreference = 'Stop'",
+        "try \{",
+        "    Add-Type -AssemblyName System.IO.Compression",
+        "    Add-Type -AssemblyName System.IO.Compression.FileSystem",
+        "    $j = Get-Content -LiteralPath $liste -Raw -Encoding UTF8 | ConvertFrom-Json",
+        "    $utf8 = New-Object System.Text.UTF8Encoding($false)",
+        "    if ($j.mod -eq 'paketle') \{",
+        "        $gecici = $j.hedef + '.yeni'",
+        "        if (Test-Path -LiteralPath $gecici) \{ Remove-Item -LiteralPath $gecici \}",
+        "        $zip = [IO.Compression.ZipFile]::Open($gecici, 'Create')",
+        "        try \{",
+        "            $n = 0",
+        "            foreach ($d in $j.dosyalar) \{",
+        "                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $d.yol, $d.ad, 'NoCompression')",
+        "                $n++",
+        "                Write-Output ('out_time_us=' + [int](1000000 * $n / ($j.dosyalar.Count + 1)))",
+        "            \}",
+        "            $w = New-Object IO.StreamWriter($zip.CreateEntry('proje.json').Open(), $utf8)",
+        "            $w.Write($j.proje)",
+        "            $w.Dispose()",
+        "        \} finally \{ $zip.Dispose() \}",
+        "        Move-Item -LiteralPath $gecici -Destination $j.hedef -Force",
+        "    \} else \{",
+        "        $zip = [IO.Compression.ZipFile]::OpenRead($j.paket)",
+        "        try \{",
+        "            [void][IO.Directory]::CreateDirectory($j.klasor)",
+        "            $n = 0",
+        "            foreach ($e in $zip.Entries) \{",
+        "                $n++",
+        "                # only our own flat names are written: nothing can escape the target folder",
+        "                if ($e.FullName -cnotmatch '^(proje\\.json|m\\d+\\.[a-z0-9]\{1,5\})\\z') \{ continue \}",
+        "                [IO.Compression.ZipFileExtensions]::ExtractToFile($e, (Join-Path $j.klasor $e.FullName), $true)",
+        "                Write-Output ('out_time_us=' + [int](1000000 * $n / $zip.Entries.Count))",
+        "            \}",
+        "        \} finally \{ $zip.Dispose() \}",
+        "    \}",
+        "\} catch \{",
+        "    Write-Output 'paket hatasi'",
+        "    exit 1",
+        "\}",
+    };
+    String t = "";
+    for (x : s) t += x + "\n";
+    return t;
 }
 
 json.Json api(String komut, json.Json i) {
@@ -163,6 +222,24 @@ json.Json api(String komut, json.Json i) {
         if (!fileexists(yol)) return json.object().set("hata", "Yazı tipi bulunamadı: " + yol);
         return json.object().set("url", pencere.share(yol));
     }
+    if (komut == "preset") {
+        // kullanıcının presetleri: tek küçük dosya, bütün projelerde ortak
+        String yol = medya + "/presetler.json";
+        if (i.has("metin")) {
+            writefile(yol, i.get("metin").text());
+            return json.object();
+        }
+        return json.object().set("metin", fileexists(yol) ? readfile(yol) : "");
+    }
+    if (komut == "temizle") {
+        // dışa aktarmanın ara dosyaları (m...) ve yazı kareleri (v...) iş bitince gereksiz
+        if (!calisiyor) supur("mvp");
+        return json.object();
+    }
+    if (komut == "paketyeri") {
+        // açılan paketin dosyaları kalıcı olsun diye medya altında kendi klasörüne çıkar
+        return json.object().set("klasor", "{medya}/paket_{os.now("%Y%m%d%H%M%S")}_{sirada()}");
+    }
     if (komut == "kapi") return json.object().set("adres", "http://127.0.0.1:{kapiNo}/{anahtar}/");
     if (komut == "yaz") {
         // yalnız proje dosyası yazılır
@@ -177,7 +254,8 @@ json.Json api(String komut, json.Json i) {
         if (yol == "") yol = medya + "/otomatik.rkurgu";
         if (!fileexists(yol)) return json.object().set("yok", true);
         String k = yol.toLower();
-        if (!k.endswith(".rkurgu") && !k.endswith(".srt")) return json.object().set("hata", "Bu dosya okunamaz");
+        bool paketten = yol.startswith(medya + "/paket_") && yol.endswith("/proje.json") && !yol.contains("..");
+        if (!paketten && !k.endswith(".rkurgu") && !k.endswith(".srt")) return json.object().set("hata", "Bu dosya okunamaz");
         return json.object().set("metin", readfile(yol));
     }
     if (komut == "yeni") {
@@ -218,15 +296,23 @@ fun yurut(json.Json l) {
         k = 0;
         while (k < l.length() && !iptalEdildi) {
             var is_ = l.get(k);
-            var a = is_.get("args");
-            String[] kelime = {"-v", "error", "-nostats", "-progress", "pipe:1", "-y"};
-            int n = 0;
-            while (n < a.length()) {
-                kelime.add(a.get(n).text());
-                n++;
-            }
             double sure = is_.get("sure").number();
-            islem = os.start("ffmpeg", kelime);
+            if (is_.has("paket")) {
+                String betik = "{onbellek}/p{sirada()}.ps1";
+                String liste = "{onbellek}/p{sirada()}.json";
+                writefile(betik, paketBetigi());
+                writefile(liste, is_.get("paket").toString());
+                islem = os.start("powershell", {"-NoProfile", "-NonInteractive", "-InputFormat", "None", "-ExecutionPolicy", "Bypass", "-File", betik, liste});
+            } else {
+                var a = is_.get("args");
+                String[] kelime = {"-v", "error", "-nostats", "-progress", "pipe:1", "-y"};
+                int n = 0;
+                while (n < a.length()) {
+                    kelime.add(a.get(n).text());
+                    n++;
+                }
+                islem = os.start("ffmpeg", kelime);
+            }
             String son = "";
             while (true) {
                 String satir = islem.line();
@@ -237,15 +323,14 @@ fun yurut(json.Json l) {
                 } else if (!satir.contains("=")) son = satir;
             }
             if (islem.wait() != 0 && !iptalEdildi) {
-                hata = "FFmpeg hatası: " + son;
-                println(hata);
+                hata = is_.has("paket") ? "Proje paketi okunamadı ya da yazılamadı" : "FFmpeg hatası: " + son;
                 break;
             }
             biten += sure;
             k++;
         }
     } catch (Exception e) {
-        println(e);
+        
         hata = "İş yapılamadı";
     }
     islem = null;

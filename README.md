@@ -49,6 +49,8 @@ Videofiley is a desktop video editor with a dark, simple interface. It has no ac
 **Everything else**
 - Private notes on clips and on the whole project
 - Export to MP4, MP3 or GIF, up to 4K
+- Save your own text and video presets and apply them with one click
+- Save a project with all its media into a single `.vfiley` file
 
 ## 🚀 Getting started
 

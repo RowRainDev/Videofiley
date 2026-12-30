@@ -336,3 +336,11 @@ h6 { margin: 12px 0 7px; font-size: 12px; font-weight: 600; color: #a5a2ab; }
 #notlar button { display: block; width: 100%; padding: 8px 10px; text-align: left; white-space: normal; }
 #notlar small { display: block; margin-bottom: 2px; font-size: 10px; color: var(--mor); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #notlar span { display: block; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* presetler */
+details small { display: block; margin-bottom: 4px; font-size: 11px; color: #a5a2ab; }
+.presetler { max-height: 92px; overflow-y: auto; }
+.presetler button i { margin-left: 6px; font-style: normal; color: #85828b; }
+.presetler button i:hover { color: #ff6b95; }
+.presetKaydet { display: flex; flex-wrap: wrap; gap: 5px; }
+.presetKaydet input { flex: 1; min-width: 90px; padding: 4px 8px; font-size: 12px; user-select: text; }
+.presetKaydet button { padding: 4px 9px; font-size: 12px; }

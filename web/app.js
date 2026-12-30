@@ -275,6 +275,123 @@ function notSekmesi() {
   notListesi();
 }
 
+/* ---------- presetler: tek tıkla bütün ayar ---------- */
+const ANIM_ALAN = ['giris', 'cikis', 'gsure', 'csure', 'ahiz', 'aguc', 'asira', 'dongu', 'dsure', 'dguc'];
+const YAZI_ALAN = ['font', 'renk', 'boyut', 'kalin', 'italik', 'buyukHarf', 'altcizgi', 'hiza', 'renk2Acik', 'renk2', 'renkYon', 'kontur', 'konturRenk', 'konturKalin', 'kontur2', 'kontur2Renk', 'icbos', 'zemin', 'zeminRenk', 'zeminSaydam', 'zeminYuvar', 'golge', 'golgeRenk', 'golgeUzak', 'golgeAci', 'golgeYum', 'derin', 'derinRenk', 'kavis', 'aralik', 'satir', 'saydam', 'aci', ...ANIM_ALAN];
+const VIDEO_ALAN = ['hareket', 'hguc', 'hhiz', 'hz0', 'hx0', 'hy0', 'hz1', 'hx1', 'hy1', 'gir', 'cik', 'parlaklik', 'kontrast', 'doygunluk', 'ton', 'gri', 'sepya', 'bulanik', 'egri', 'teker'];
+const YAZI_BOS = { font: 'Segoe UI', renk: '#ffffff', boyut: 0.07, kalin: true, italik: false, buyukHarf: false, altcizgi: false, hiza: '', renk2Acik: false, renk2: '#c58bff', renkYon: '', kontur: true, konturRenk: '#000000', konturKalin: 0.12, kontur2: false, kontur2Renk: '#ffffff', icbos: false, zemin: false, zeminRenk: '#000000', zeminSaydam: 0.65, zeminYuvar: 0.18, golge: '', golgeRenk: '#000000', golgeUzak: 0.08, golgeAci: 90, golgeYum: 0.15, derin: 0, derinRenk: '#7a2cff', kavis: 0, aralik: 0, satir: 1.2, saydam: 1, aci: 0, giris: '', cikis: '', gsure: 0.5, csure: 0.5, ahiz: '', aguc: 1, asira: '', dongu: '', dsure: 1.5, dguc: 1 };
+const VIDEO_BOS = { hareket: '', hguc: 1, hhiz: '', gir: 0, cik: 0, parlaklik: 1, kontrast: 1, doygunluk: 1, ton: 0, gri: 0, sepya: 0, bulanik: 0, egri: [0.25, 0.5, 0.75], teker: [0, 0] };
+const HAZIR_ANIM = [
+  ['Yok', {}],
+  ['Yumuşak', { giris: 'belir', cikis: 'belir' }],
+  ['Alttan', { giris: 'yukari', cikis: 'asagi' }],
+  ['Enerjik', { giris: 'harfbuyu', cikis: 'buyu' }],
+  ['Daktilo', { giris: 'daktilo', cikis: 'belir', gsure: 1.2 }],
+  ['Glitch', { giris: 'glitch', cikis: 'glitch' }],
+  ['Sinema', { giris: 'genisle', cikis: 'bulanik', gsure: 1.2, csure: 0.8 }],
+  ['Dalgalı', { giris: 'harf', cikis: 'belir', dongu: 'dalga' }],
+];
+const HAZIR_VIDEO = [
+  ['Temiz', {}],
+  ['Yumuşak aç-kapa', { gir: 0.8, cik: 0.8 }],
+  ['Yavaş yakınlaş', { hareket: 'yakinlas', hhiz: 'yumusak' }],
+  ['Sinema', { kontrast: 1.2, doygunluk: 0.8, parlaklik: 0.95, sepya: 0.15, gir: 1, cik: 1, hareket: 'yakinlas', hguc: 0.5 }],
+  ['Canlı', { doygunluk: 1.4, kontrast: 1.1 }],
+  ['Siyah beyaz', { gri: 1, kontrast: 1.1 }],
+  ['Eski film', { sepya: 0.8, kontrast: 0.9, gir: 0.5, cik: 0.5 }],
+];
+let presetler = [];   // kullanıcının kaydettikleri: {ad, tur: 'yazi' | 'video', ayar}
+const presetleriOku = () => api('preset').then(c => {
+  if (c.metin) presetler = JSON.parse(c.metin);
+  if (acikSekme === 'yazi') sekme('yazi');
+}).catch(() => {});
+const presetleriYaz = () => api('preset', { metin: JSON.stringify(presetler) });
+const secAlan = (o, alanlar) => Object.fromEntries(alanlar.filter(a => o[a] !== undefined).map(a => [a, structuredClone(o[a])]));
+// bos: presette olmayan ayar varsayılana döner; yalnız animasyon presetinde öteki ayarlara dokunulmaz
+function presetUygula(l, tur, ayar, alanlar) {
+  const bos = tur === 'yazi' ? YAZI_BOS : VIDEO_BOS;
+  for (const x of l) {
+    if (tur === 'video') [x.sgir, x.scik] = sesSolma(x);   // görüntü presetinde sesin solması değişmesin
+    Object.assign(x, secAlan({ ...bos, ...ayar }, alanlar));
+    if (tur === 'video') { const uz = P.klipler.includes(x) ? sureK(x) : x.son - x.bas; x.gir = Math.min(x.gir, uz / 2); x.cik = Math.min(x.cik, uz / 2); }
+  }
+  degisti(); panel();
+  bildir(l.length > 1 ? `${l.length} parçaya uygulandı` : 'Preset uygulandı');
+}
+const yaziMi = x => x.tip === 'yazi';
+const goruntuMu = x => x.tip !== 'yazi' && x.uz === undefined;
+// panel bölümü: hazırlar, kaydedilenler ve "bunu preset yap"
+function presetBolumu(el, l, tur) {
+  const yazi = tur === 'yazi';
+  const sira = (baslik, liste_, alanlar, silinir) => {
+    if (!liste_.length) return;
+    el('small', baslik);
+    const d = el('div');
+    d.className = 'dizi presetler';
+    for (const p of liste_) {
+      const [ad, ayar] = silinir ? [p.ad, p.ayar] : p;
+      const b = el('button', ad, d);
+      b.onclick = () => presetUygula(l, tur, ayar, alanlar);
+      if (!silinir) continue;
+      const s = el('i', '×', b);
+      s.title = 'Preseti sil';
+      s.onclick = e => { e.stopPropagation(); presetler = presetler.filter(q => q !== p); presetleriYaz(); panel(); };
+    }
+  };
+  sira('Senin presetlerin', presetler.filter(p => p.tur === tur), yazi ? YAZI_ALAN : VIDEO_ALAN, true);
+  if (yazi) {
+    sira('Stil', HAZIR_YAZILAR, YAZI_ALAN);
+    sira('Yalnız animasyon', HAZIR_ANIM, ANIM_ALAN);
+  } else sira('Hazır', HAZIR_VIDEO, VIDEO_ALAN);
+  const d = el('div');
+  d.className = 'presetKaydet';
+  const ad = el('input', '', d);
+  ad.type = 'text'; ad.maxLength = 30; ad.placeholder = 'Preset adı';
+  const kaydet = () => {
+    const isim = ad.value.trim() || `Preset ${presetler.filter(p => p.tur === tur).length + 1}`;
+    presetler = [...presetler.filter(p => !(p.tur === tur && p.ad === isim)), { ad: isim, tur, ayar: secAlan(l[0], yazi ? YAZI_ALAN : VIDEO_ALAN) }];
+    presetleriYaz(); panel();
+    if (acikSekme === 'yazi') sekme('yazi');
+    bildir('Preset kaydedildi: ' + isim);
+  };
+  ad.onkeydown = e => { if (e.key === 'Enter') kaydet(); };
+  el('button', 'Bu ayarı kaydet', d).onclick = kaydet;
+}
+
+/* ---------- tek dosyalık proje paketi (.vfiley) ---------- */
+const PAKET_DIZILERI = ['klipler', 'katmanlar', 'sesler', 'fontlar'];
+async function paketKaydet(hedef) {
+  const yollar = [...new Set([...P.medya, ...PAKET_DIZILERI.flatMap(a => (P[a] || []).map(x => x.yol))].filter(Boolean))];
+  const adlar = new Map(yollar.map((y, i) => [y, `m${i}.${uzantisi(y).replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin'}`]));
+  const kopya = JSON.parse(JSON.stringify(P)), ic = y => 'paket:' + adlar.get(y);
+  kopya.medya = kopya.medya.map(ic);
+  PAKET_DIZILERI.forEach(a => (kopya[a] || []).forEach(x => { if (x.yol) x.yol = ic(x.yol); }));
+  const paket = { mod: 'paketle', hedef, proje: JSON.stringify(kopya), dosyalar: yollar.map(yol => ({ yol, ad: adlar.get(yol) })) };
+  try { if (await isYap('Proje paketleniyor', [{ paket, sure: 1 }])) bildir('Proje paketi kaydedildi: ' + hedef); }
+  finally { await api('temizle'); }
+}
+async function paketAc(yol) {
+  const { klasor: yer } = await api('paketyeri');
+  try {
+    if (!await isYap('Proje açılıyor', [{ paket: { mod: 'ac', paket: yol, klasor: yer }, sure: 1 }])) return false;
+  } finally { await api('temizle'); }
+  const c = await api('oku', { yol: yer + '/proje.json' });
+  if (!c.metin) { bildir('Bu dosyada proje yok'); return false; }
+  const p = JSON.parse(c.metin), dis = y => typeof y === 'string' && /^paket:m\d+\.[a-z0-9]{1,5}$/.test(y) ? `${yer}/${y.slice(6)}` : null;
+  // paketin dışındaki bir yolu gösteren kayıt alınmaz
+  p.medya = (p.medya || []).map(dis).filter(Boolean);
+  for (const a of PAKET_DIZILERI) p[a] = (p[a] || []).filter(x => x.tip === 'yazi' || dis(x.yol)).map(x => x.tip === 'yazi' ? x : { ...x, yol: dis(x.yol) });
+  await projeYukle(JSON.stringify(p));
+  degisti();
+  return true;
+}
+async function projeAc(yol) {
+  if (uzantisi(yol) === 'vfiley') { if (await paketAc(yol)) projeYolu = ''; return; }
+  const c = await api('oku', { yol });
+  await projeYukle(c.metin);
+  projeYolu = yol;
+}
+
 /* ---------- medya ---------- */
 async function medyaBilgi(yol) {
   if (MEDYA[yol]) return MEDYA[yol];
@@ -341,6 +458,7 @@ function degisti() {
   if (s !== gecmis[yer]) {
     gecmis = gecmis.slice(Math.max(0, yer - 99), yer + 1);
     gecmis.push(s);
+    for (let boy = gecmis.reduce((t, q) => t + q.length, 0); boy > 8e6 && gecmis.length > 10;) boy -= gecmis.shift().length;
     yer = gecmis.length - 1;
     clearTimeout(otoZaman);
     otoZaman = setTimeout(() => api('yaz', { yol: '', metin: s }), 800);
@@ -1092,7 +1210,7 @@ function sekme(ad) {
     srt.textContent = 'Altyazı dosyası ekle (SRT)';
     srt.onclick = () => pencereAc('srt');
     k.append(srt);
-    for (const [isim, ayar] of HAZIR_YAZILAR) {
+    for (const [isim, ayar] of [...presetler.filter(p => p.tur === 'yazi').map(p => [p.ad, p.ayar]), ...HAZIR_YAZILAR]) {
       const o = yeniYazi(ayar);
       const kucuk = { ...o, x: 0.5, y: 0.5 };
       kart(k, isim, () => yaziEkle(ayar), (g, t) => {
@@ -1563,6 +1681,11 @@ function panelKur() {
     dugmeler([['Grupla', grupla], ...(cok.some(q => q.grup) ? [['Grubu çöz', grupCoz]] : [])]);
     dugmeler([['Çoğalt', () => cogalt()], ['Sil', sil], ...(cok.some(sesliVideo) ? [['Sesi ayır', () => sesiAyir()], ['Sese dönüştür', () => seseDonustur()]] : [])]);
     el('p', 'Ctrl+tık: ekle / çıkar. Alt+tık: gruptan yalnız birini seç.').className = 'ipucu';
+    for (const [tur, l, ad] of [['yazi', cok.filter(yaziMi), 'Yazı presetleri'], ['video', cok.filter(goruntuMu), 'Video presetleri']]) {
+      if (!l.length) continue;
+      bolum(ad, true);
+      presetBolumu(el, l, tur);
+    }
     return;
   }
   if (!x && kesimNo() >= 0) {
@@ -1584,6 +1707,12 @@ function panelKur() {
     secim(P, 'oran', 'En boy', Object.keys(ORANLAR).map(k => [k, k]));
     secim(P, 'dolgu', 'Boşluklar', [['siyah', 'Siyah'], ['bulanik', 'Bulanık']]);
     return;
+  }
+  if (yaziMi(x) || goruntuMu(x)) {
+    bolum('Preset', yaziMi(x));
+    ust.dataset.g = 'hepsi';
+    presetBolumu(el, [x], yaziMi(x) ? 'yazi' : 'video');
+    ust = p;
   }
   if (P.klipler.includes(x)) {
     renkKarti(x, p, kaydirici);
@@ -1879,7 +2008,7 @@ async function isYap(baslik, isler) {
   $('ilerleme').classList.remove('kapali');
   $('dolan').style.width = '0';
   while (true) {
-    const d = await api('durum');
+    const d = await rpp.call('durum');   // api() hatayı fırlatır, ilerleme penceresi açık kalırdı
     $('dolan').style.width = d.oran * 100 + '%';
     $('yuzde').textContent = `${baslik}  %${Math.floor(d.oran * 100)}`;
     if (!d.calisiyor) {
@@ -1966,6 +2095,9 @@ async function yaziResimleri(E = etkinProje(P), isler = []) {
 }
 
 async function disaAktar(hedef, bicim) {
+  try { await aktarYap(hedef, bicim); } finally { await api('temizle'); }
+}
+async function aktarYap(hedef, bicim) {
   if (!toplamS(P)) return bildir('Önce en az bir video ya da fotoğraf ekle');
   if (hepsi().some(x => x.yol === hedef)) return bildir('Kaynak dosyanın üstüne yazılamaz');
   for (const x of hepsi()) if (x.yol) await medyaBilgi(x.yol);
@@ -1991,13 +2123,14 @@ const MODLAR = {
   ses: { baslik: 'Müzik ya da ses seç', uzanti: `${SES} mp4 mov mkv`, coklu: true },
   srt: { baslik: 'Altyazı dosyası seç', uzanti: 'srt' },
   font: { baslik: 'Yazı tipi dosyası seç', uzanti: 'ttf otf woff2' },
-  ac: { baslik: 'Proje aç', uzanti: 'rkurgu' },
+  ac: { baslik: 'Proje aç', uzanti: 'rkurgu vfiley' },
+  paket: { baslik: 'Tek dosya olarak kaydet (videolar içinde)', uzanti: 'vfiley', yaz: true },
   kaydet: { baslik: 'Projeyi kaydet', uzanti: 'rkurgu', yaz: true },
   aktar: { baslik: 'Dışa aktar', uzanti: 'mp4 mp3 gif', yaz: true },
   kare: { baslik: 'Kareyi kaydet', uzanti: 'png', yaz: true },
 };
 let bicim = 'mp4';
-const hedefUzanti = () => ({ kaydet: 'rkurgu', aktar: bicim, kare: 'png' })[mod];
+const hedefUzanti = () => ({ kaydet: 'rkurgu', paket: 'vfiley', aktar: bicim, kare: 'png' })[mod];
 
 async function gez(yol) {
   const c = await api('gez', { yol, uzanti: MODLAR[mod].uzanti });
@@ -2052,6 +2185,7 @@ function pencereAc(m) {
   mod = m;
   $('baslik').textContent = MODLAR[m].baslik;
   $('ad').hidden = $('uzanti').hidden = !MODLAR[m].yaz;
+  if (m === 'paket') $('ad').value = projeYolu ? adi(projeYolu).replace('.rkurgu', '') : 'proje';
   if (m === 'kaydet') $('ad').value = projeYolu ? adi(projeYolu).replace('.rkurgu', '') : 'proje';
   if (m === 'aktar') $('ad').value = 'video';
   if (m === 'kare') $('ad').value = 'kare';
@@ -2070,7 +2204,8 @@ async function tamam() {
   if (m === 'katman') await katmanEkle(yollar[0]);
   if (m === 'srt') await altyaziEkle(yollar[0]);
   if (m === 'font') await fontEkle(yollar[0]);
-  if (m === 'ac') { const c = await api('oku', { yol: yollar[0] }); await projeYukle(c.metin); projeYolu = yollar[0]; }
+  if (m === 'ac') await projeAc(yollar[0]);
+  if (m === 'paket') await paketKaydet(hedef);
   if (m === 'kaydet') { await api('yaz', { yol: hedef, metin: JSON.stringify(P) }); projeYolu = hedef; bildir('Proje kaydedildi: ' + hedef); }
   if (m === 'aktar') await disaAktar(hedef, bicim);
   if (m === 'kare') await kareKaydet(hedef);
@@ -2113,6 +2248,9 @@ async function altyaziEkle(yol) {
   degisti(); bildir(`${l.length} altyazı eklendi`);
 }
 async function kareKaydet(hedef) {
+  try { await kareYaz(hedef); } finally { await api('temizle'); }
+}
+async function kareYaz(hedef) {
   const resimler = await yaziResimleri(), [W, H] = tuval(P);
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -2194,7 +2332,7 @@ function menuAc(dugme, ogeler_) {
   m.style.left = Math.max(6, Math.min(r.left, innerWidth - m.offsetWidth - 6)) + 'px';
   m.style.top = (r.bottom + m.offsetHeight + 12 > innerHeight ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px';
 }
-$('geriDon').onclick = () => menuAc($('geriDon'), [['Yeni proje', () => $('yeniP').click()], ['Proje aç', () => $('acP').click(), 'Ctrl+O'], ['Kaydet', () => $('kaydetP').click(), 'Ctrl+S']]);
+$('geriDon').onclick = () => menuAc($('geriDon'), [['Yeni proje', () => $('yeniP').click()], ['Proje aç', () => $('acP').click(), 'Ctrl+O'], ['Kaydet', () => $('kaydetP').click(), 'Ctrl+S'], ['Tek dosya olarak kaydet', () => pencereAc('paket'), 'Ctrl+Shift+S']]);
 $('sec').onclick = () => menuAc($('sec'), [
   ['Seçimi bırak', () => { secili = null; kesim = null; panel(); ciz(); }, 'Esc'], ['Böl', bol, 'S'], ['Sil', sil, 'Del'], ['Çoğalt', () => cogalt(), 'Ctrl+D'],
   ['Baştan kes', () => kirp(true), 'I'], ['Sondan kes', () => kirp(false), 'O'], ['Kareyi dondur', kareyiDondur], ['Ses kaydı', sesKaydi], ['Tümünü seç', tumunuSec, 'Ctrl+A'], ['Grupla', grupla, 'Ctrl+G'], ['Sesi ayır', () => sesiAyir()], ['Sese dönüştür', () => seseDonustur()], ['Tümünü sığdır', sigdir]]);
@@ -2235,7 +2373,7 @@ $('iptal').onclick = () => api('iptal');
 rpp.on('birak', async yollar => {
   for (const y of yollar) {
     const u = uzantisi(y);
-    if (u === 'rkurgu') { const c = await api('oku', { yol: y }); await projeYukle(c.metin); projeYolu = y; }
+    if (u === 'rkurgu' || u === 'vfiley') await projeAc(y);
     else if (u === 'srt') await altyaziEkle(y);
     else if (['ttf', 'otf', 'woff2'].includes(u)) await fontEkle(y);
     else if (`${VIDEO} ${FOTO} ${SES}`.split(' ').includes(u)) await iceAktar(y);
@@ -2251,7 +2389,7 @@ addEventListener('keydown', e => {
   if (e.target.matches('textarea, input[type=text], input[type=search], select')) return;
   const k = e.key.toLowerCase();
   const is = e.ctrlKey
-    ? { z: () => gecmiseGit(yer + (e.shiftKey ? 1 : -1)), y: () => gecmiseGit(yer + 1), d: () => cogalt(), s: () => pencereAc('kaydet'), o: () => pencereAc('ac'),
+    ? { z: () => gecmiseGit(yer + (e.shiftKey ? 1 : -1)), y: () => gecmiseGit(yer + 1), d: () => cogalt(), s: () => pencereAc(e.shiftKey ? 'paket' : 'kaydet'), o: () => pencereAc('ac'),
         c: () => { const l = secimListesi(); pano = l.length > 1 ? kopyala(l) : l[0] && { ...l[0] }; }, v: () => pano && (Array.isArray(pano) ? kopyaKoy(pano, an) : cogalt(pano)),
         g: () => e.shiftKey ? grupCoz() : grupla(), a: tumunuSec }[k]
     : { ' ': () => oynat(!oynuyor), s: bol, n: () => miknatisDegis(), m: () => notAc(), delete: sil, backspace: sil, i: () => kirp(true), o: () => kirp(false),
@@ -2271,4 +2409,5 @@ sekme('medya');
 ciz();
 requestAnimationFrame(dongu);
 // son çalışmayı geri getir
+presetleriOku();
 api('oku', { yol: '' }).then(c => c.metin && projeYukle(c.metin)).catch(() => {});
