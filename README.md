@@ -52,6 +52,10 @@ Videofiley is a desktop video editor with a dark, simple interface. It has no ac
 
 ## 🚀 Getting started
 
+**[⬇ Download Videofiley.exe](https://github.com/RowRainDev/Videofiley/releases/latest/download/Videofiley.exe)** — no installation needed, only FFmpeg (`winget install Gyan.FFmpeg`).
+
+To build it yourself instead:
+
 You need:
 
 | Requirement | How to get it |

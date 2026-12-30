@@ -50,6 +50,10 @@ Videofiley, koyu ve sade arayüzlü bir masaüstü video düzenleyicisidir. Hesa
 
 ## 🚀 Başlarken
 
+**[⬇ Videofiley.exe indir](https://github.com/RowRainDev/Videofiley/releases/latest/download/Videofiley.exe)** — kurulum yok, yalnız FFmpeg gerekir (`winget install Gyan.FFmpeg`).
+
+Kendin derlemek istersen:
+
 Gerekenler:
 
 | Gereksinim | Nasıl edinilir |
